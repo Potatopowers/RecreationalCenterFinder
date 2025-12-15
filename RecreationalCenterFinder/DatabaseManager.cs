@@ -1,4 +1,9 @@
-﻿using Microsoft.Data.Sqlite;
+﻿using System.Collections.Generic;
+using System.Drawing;
+using System.Linq;
+using System.Windows.Forms;
+using Microsoft.Data.Sqlite;
+using System.IO;
 
 public class DatabaseManager
 {
@@ -46,10 +51,8 @@ public class DatabaseManager
 
             using (var cmd = new SqliteCommand(createCenters, conn))
                 cmd.ExecuteNonQuery();
-
             using (var cmd = new SqliteCommand(createSports, conn))
                 cmd.ExecuteNonQuery();
-
             using (var cmd = new SqliteCommand(createConnections, conn))
                 cmd.ExecuteNonQuery();
         }
@@ -106,12 +109,10 @@ public class DatabaseManager
                 checkCmd.Parameters.AddWithValue("@to", toId);
 
                 int count = Convert.ToInt32(checkCmd.ExecuteScalar());
-                if (count > 0)
-                    return;
+                if (count > 0) return;
             }
 
             string sql = "INSERT INTO Connections (FromCenterId, ToCenterId, Distance) VALUES (@from, @to, @distance)";
-
             using (var cmd = new SqliteCommand(sql, conn))
             {
                 cmd.Parameters.AddWithValue("@from", fromId);
@@ -195,14 +196,12 @@ public class DatabaseManager
         using (var conn = new SqliteConnection(connectionString))
         {
             conn.Open();
-
             using (var pragmaCmd = new SqliteCommand("PRAGMA foreign_keys = ON", conn))
             {
                 pragmaCmd.ExecuteNonQuery();
             }
 
             string sql = "DELETE FROM Centers WHERE Id = @id";
-
             using (var cmd = new SqliteCommand(sql, conn))
             {
                 cmd.Parameters.AddWithValue("@id", centerId);
@@ -211,3 +210,4 @@ public class DatabaseManager
         }
     }
 }
+

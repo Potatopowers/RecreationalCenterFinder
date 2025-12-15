@@ -1,4 +1,11 @@
-﻿public class RecCenterGraph
+﻿using System.Collections.Generic;
+using System.Drawing;
+using System.Linq;
+using System.Windows.Forms;
+using Microsoft.Data.Sqlite;
+using System.IO;
+
+public class RecCenterGraph
 {
     private Dictionary<RecreationalCenter, List<Edge>> adjList;
     private DatabaseManager dbManager;
@@ -53,11 +60,8 @@
 
     public void AddEdge(RecreationalCenter from, RecreationalCenter to, double distance)
     {
-        if (!adjList.ContainsKey(from) || !adjList.ContainsKey(to))
-            return;
-
-        if (adjList[from].Any(e => e.To == to))
-            return;
+        if (!adjList.ContainsKey(from) || !adjList.ContainsKey(to)) return;
+        if (adjList[from].Any(e => e.To == to)) return;
 
         adjList[from].Add(new Edge(from, to, distance));
         adjList[to].Add(new Edge(to, from, distance));
@@ -74,6 +78,7 @@
         return adjList.ContainsKey(center) ? adjList[center] : new List<Edge>();
     }
 
+    // Dijkstra's Shortest Path Algorithm
     public Dictionary<RecreationalCenter, double> FindShortestPaths(RecreationalCenter start)
     {
         var distances = new Dictionary<RecreationalCenter, double>();
@@ -97,9 +102,7 @@
             var current = pq.Min;
             pq.Remove(current);
 
-            if (visited.Contains(current.center))
-                continue;
-
+            if (visited.Contains(current.center)) continue;
             visited.Add(current.center);
 
             foreach (var edge in adjList[current.center])
